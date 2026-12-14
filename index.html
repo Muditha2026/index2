@@ -459,6 +459,62 @@
             font-weight: 600;
         }
 
+
+        /* Featured Colombo Port City gallery shortcut */
+        .port-city-gallery-shortcut {
+            display: block;
+            position: relative;
+            max-width: 980px;
+            margin: 0 auto 2rem;
+            min-height: 230px;
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            color: #fff;
+            text-decoration: none;
+            background: linear-gradient(90deg, rgba(8,35,68,.82), rgba(8,35,68,.12)),
+                        url("https://upload.wikimedia.org/wikipedia/commons/7/73/A_view_of_Colombo%27s_skyline_from_the_Lotus_Tower.jpg") center 48% / cover no-repeat;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .port-city-gallery-shortcut:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 35px rgba(12,45,80,.24);
+        }
+        .port-city-gallery-copy {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+            padding: 2.25rem;
+        }
+        .port-city-gallery-copy h3 {
+            margin: 0 0 .5rem;
+            color: #fff;
+            font-size: clamp(1.45rem, 3vw, 2rem);
+        }
+        .port-city-gallery-copy p {
+            margin: 0 0 1rem;
+            color: rgba(255,255,255,.94);
+        }
+        .port-city-gallery-cta {
+            display: inline-block;
+            padding: .65rem 1rem;
+            border-radius: 999px;
+            background: #fff;
+            color: #173d68;
+            font-weight: 700;
+        }
+        .project-image.port-city-project-image {
+            background-image: linear-gradient(rgba(8,35,68,.12), rgba(8,35,68,.25)),
+                              url("https://upload.wikimedia.org/wikipedia/commons/7/73/A_view_of_Colombo%27s_skyline_from_the_Lotus_Tower.jpg");
+            background-size: cover;
+            background-position: center 48%;
+            text-shadow: 0 2px 8px rgba(0,0,0,.65);
+        }
+        @media (max-width: 600px) {
+            .port-city-gallery-shortcut { min-height: 210px; }
+            .port-city-gallery-copy { padding: 1.4rem; }
+        }
+
         /* Lightbox */
         .lightbox {
             display: none;
@@ -964,7 +1020,7 @@ A remarkable engineering achievement, reminding us that successful development m
             <p>My current professional work is in landscape engineering associated with the <a href="https://www.portcitycolombo.lk/" target="_blank" rel="noopener noreferrer">Colombo Port City Development Project</a>. This field brings together civil engineering, construction, landscape development,
             quality assurance and coordination among multiple disciplines. It is an opportunity to apply the
             knowledge and practical experience gained throughout my career to a major urban development.</p>
-            <a class="project-link" href="https://landscape.muditha.nl">View Colombo Port City Landscape Works →</a>
+            <a class="project-link" href="https://landpic.muditha.nl/">View Colombo Port City Landscape Works →</a>
           </article>
 
           <article class="journey-card">
@@ -1045,6 +1101,14 @@ A remarkable engineering achievement, reminding us that successful development m
     <section id="gallery">
         <h2 class="section-title">Photo Gallery</h2>
         <p class="section-subtitle">Professional life, projects, events and personal experiences</p>
+
+        <a class="port-city-gallery-shortcut" href="https://landpic.muditha.nl/" aria-label="Open Colombo Port City landscape photo gallery">
+            <div class="port-city-gallery-copy">
+                <h3>Colombo Port City – Landscape Photo Gallery</h3>
+                <p>Explore waterfront views, public spaces, green streets and landscape stories from Colombo Port City.</p>
+                <span class="port-city-gallery-cta">Explore Photo Gallery &rarr;</span>
+            </div>
+        </a>
 
         <div class="gallery-filters">
             <button class="filter-btn active" onclick="filterGallery('all')">All</button>
@@ -1138,7 +1202,7 @@ A remarkable engineering achievement, reminding us that successful development m
         <p class="section-subtitle">List of works</p>
         <div class="projects-grid">
             <div class="project-card">
-                <div class="project-image">PCC</div>
+                <div class="project-image port-city-project-image" role="img" aria-label="Colombo skyline and Port City waterfront">PCC</div>
                 <div class="project-content">
                     <h3>Colombo Port City</h3>
                     <p>Landscape works and infrastructure construction.</p>
@@ -1147,7 +1211,7 @@ A remarkable engineering achievement, reminding us that successful development m
                         <span class="project-tag">Landscape</span>
                         <span class="project-tag">Structural works</span>
                     </div>
-                    <a class="project-link" href="https://landscape.muditha.nl">Explore Colombo Port City Landscape Works →</a>
+                    <a class="project-link" href="https://landpic.muditha.nl/">Explore Colombo Port City Landscape Works →</a>
                 </div>
             </div>
             <div class="project-card">
