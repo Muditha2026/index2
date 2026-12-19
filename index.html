@@ -840,6 +840,12 @@
         .hub-btn-outline{border-color:#ffffffa8;color:#fff;background:#ffffff12}
         .hub-btn-primary{background:linear-gradient(110deg,#1769aa,#7357c8);color:#fff}
         .hub-btn-orange{background:linear-gradient(110deg,#ef8a25,#e65c55);color:#fff}
+        .blog-visit-wrap{margin-top:28px}
+        .blog-visit-btn{position:relative;gap:13px;padding:17px 30px;min-width:245px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:linear-gradient(115deg,#fff 0%,#fff4d9 48%,#ffe0b2 100%);color:#173b63;font-size:1.08rem;letter-spacing:.2px;box-shadow:0 10px 26px rgba(4,20,42,.25),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .25s ease,box-shadow .25s ease}
+        .blog-visit-btn:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 16px 34px rgba(4,20,42,.32)}
+        .blog-visit-icon{font-size:1.35rem}
+        .blog-visit-arrow{font-size:1.35rem;color:#c06b16;margin-left:5px;transition:transform .25s ease}
+        .blog-visit-btn:hover .blog-visit-arrow{transform:translate(3px,-3px)}
         .hub-section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:32px auto 17px;max-width:1100px}
         .hub-section-head h2{margin:0;font-size:clamp(1.45rem,3vw,2rem);color:var(--primary-color)}
         .hub-section-head p{margin:4px 0 0;color:var(--text-light)}
@@ -1305,14 +1311,14 @@
         <div class="hub-eyebrow">Ideas · Experience · Discussion</div>
         <h2>My Blog</h2>
         <p>Articles and reflections on engineering, society, technology, travel and life. Read, share and contribute your comments on Blogger.</p>
-        <div class="hub-buttons"><a class="hub-btn hub-btn-light" id="bloggerVisit" href="#" target="_blank" rel="noopener">Open Blog</a><a class="hub-btn hub-btn-outline" id="bloggerWrite" href="#" target="_blank" rel="noopener">Write an Article</a></div>
+        <div class="hub-buttons blog-visit-wrap"><a class="hub-btn blog-visit-btn" id="bloggerVisit" href="https://muditha2030.blogspot.com/2026/12/home.html" target="_blank" rel="noopener"><span class="blog-visit-icon" aria-hidden="true">✍️</span><span>Visit My Blogger</span><span class="blog-visit-arrow" aria-hidden="true">↗</span></a></div>
       </div>
-      <div class="hub-section-head"><div><h2>Latest articles</h2><p>Posts are loaded from your public Blogger feed after you configure the blog address.</p></div></div>
+      <div class="hub-section-head"><div><h2>Latest articles</h2><p>Explore my personal writing, life experiences, engineering stories and reflections. Select an article to read and leave a comment on Blogger.</p></div></div>
       <div class="hub-toolbar">
         <input id="blogSearch" type="search" placeholder="Search articles…" aria-label="Search articles">
         <select id="blogLabel" aria-label="Filter blog articles"><option value="">All topics</option><option>Engineering</option><option>Society</option><option>Technology</option><option>Travel</option></select>
       </div>
-      <div class="hub-post-grid" id="blogPosts"><div class="hub-empty">Set your Blogger address in the configuration section at the bottom of this file to display your posts here.</div></div>
+      <div class="hub-post-grid" id="blogPosts"><div class="hub-empty">Open the Blogger page above to read the full collection of articles. Latest public posts will also appear here when the Blogger feed is available.</div></div>
       <p class="hub-small" style="margin-top:14px">Comments are handled on the original Blogger article page. Enable comments and comment moderation in Blogger settings.</p>
     </section>
 
@@ -1410,7 +1416,7 @@
                 <a href="https://iesl.lk/" target="_blank" title="IESL">IE</a>
                 <a href="https://acesl.lk/" target="_blank" title="ACESL">AC</a>
             </div>
-            <p>&copy; 2026 Muditha Weerawardena. All rights reserved. </p>
+            <p>&copy; 2026 Muditha Weerawardena. All rights reserved.</p>
         </div>
     </footer>
 
@@ -1532,7 +1538,8 @@
 
 
         // Blogger integration for My Blog and Buddhism.
-        const BLOGGER_PUBLIC_URL = ""; // Add your public blog URL (for example, https://yourblog.blogspot.com)
+        const BLOGGER_PUBLIC_URL = "https://muditha2030.blogspot.com"; // Public Blogger feed address
+        const BLOGGER_HOME_URL = "https://muditha2030.blogspot.com/2026/12/home.html";
         const BLOGGER_EDIT_URL = "https://www.blogger.com/blog/post/edit/8263955748716332641/5204301103679940341";
         const BLOGGER_DASHBOARD_URL = "https://www.blogger.com/blog/posts/8263955748716332641";
         const BUDDHISM_LABEL = "Buddhism";
@@ -1591,12 +1598,10 @@
                 })
                 .catch(() => { target.innerHTML = '<div class="hub-empty">Could not load Blogger articles. Confirm that the blog is public and its feed is enabled.</div>'; });
         }
-        document.getElementById("bloggerVisit").href = BLOGGER_DASHBOARD_URL;
-        document.getElementById("bloggerWrite").href = BLOGGER_EDIT_URL;
+        document.getElementById("bloggerVisit").href = BLOGGER_HOME_URL;
         document.getElementById("buddhismWrite").href = BLOGGER_EDIT_URL;
         document.getElementById("buddhismRead").href = "https://www.tripitaka.online/sutta/175";
-        document.getElementById("bloggerVisit").textContent = "Open Blogger Dashboard";
-        document.getElementById("bloggerWrite").textContent = "Create / Edit a Blog Post";
+        document.getElementById("bloggerVisit").querySelector("span:nth-child(2)").textContent = "Visit My Blogger";
         document.getElementById("buddhismRead").textContent = "Read a Sutta on Tripitaka";
         document.getElementById("buddhismWrite").textContent = "Publish an Article";
 
@@ -1613,6 +1618,8 @@
         });
         if (location.hash === "#blog") loadBlogPosts(false);
         if (location.hash === "#buddhism") loadBlogPosts(true);
+        document.querySelectorAll('a[href="#blog"]').forEach(a => a.addEventListener("click", () => loadBlogPosts(false)));
+        document.querySelectorAll('a[href="#buddhism"]').forEach(a => a.addEventListener("click", () => loadBlogPosts(true)));
 
 
         // Smooth scroll
@@ -1647,5 +1654,9 @@
             });
         });
     </script>
+
+    <!-- GoatCounter: anonymous website page-view analytics -->
+    <script data-goatcounter="https://muditha.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
