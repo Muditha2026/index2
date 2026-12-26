@@ -3,36 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Photograph Gallery | Muditha</title>
+<title>Gallery | Muditha Weerawardena</title>
 <style>
-:root{color-scheme:light;--ink:#18212b;--muted:#687482;--line:#e5e9ee;--accent:#245b78}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f6f8fa}
-header{padding:38px 20px 26px;text-align:center;background:#fff;border-bottom:1px solid var(--line)}
-header h1{margin:0 0 9px;font-size:clamp(27px,4vw,40px)}header p{margin:0;color:var(--muted);font-size:15px}
-main{width:min(1200px,calc(100% - 32px));margin:28px auto 60px}
-#status{text-align:center;color:var(--muted);padding:28px 12px}
-#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.tile{margin:0;overflow:hidden;border-radius:9px;background:#fff;box-shadow:0 1px 5px #18212b0c}
-.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8edf1;cursor:pointer;transition:transform .18s,box-shadow .18s}
-.photo:hover{transform:translateY(-2px);box-shadow:0 8px 22px #18212b20}
-figcaption{padding:9px 11px 11px;font-size:13px;color:#56616d;overflow-wrap:anywhere}
-#more{display:block;margin:25px auto 0;padding:11px 20px;border:0;border-radius:7px;color:#fff;background:var(--accent);font-size:14px;cursor:pointer}
-#more[hidden]{display:none}#lightbox{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:54px 60px 30px;background:#080c12f2}
-#lightbox.open{display:flex}#large{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain}
-#caption{position:absolute;bottom:12px;left:15px;right:15px;color:#fff;text-align:center;font-size:13px}
-.control{position:absolute;border:0;color:#fff;background:#ffffff20;border-radius:50%;width:44px;height:44px;font-size:27px;cursor:pointer}
-#close{top:14px;right:18px;font-size:28px}#prev{left:14px;top:50%;transform:translateY(-50%)}#next{right:14px;top:50%;transform:translateY(-50%)}
-.error{color:#9b2c2c;white-space:pre-wrap}
-@media(max-width:600px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}main{width:calc(100% - 20px)}#lightbox{padding:55px 12px 45px}#prev{left:5px}#next{right:5px}}
+:root{color-scheme:dark;--bg:#06140f;--panel:#0c2118;--panel2:#10291e;--ink:#f2f7f1;--muted:#a9bdb0;--line:#b9e2c522;--green:#76d69a;--green2:#2fa66a;--lime:#c4ed91}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 0%,#174a32 0,transparent 42%),radial-gradient(ellipse at 95% 18%,#163d2b 0,transparent 36%),linear-gradient(145deg,#06140f 0%,#0a1d14 52%,#040c09 100%);background-attachment:fixed}
+header{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:clamp(54px,8vw,100px) 20px 42px;background:linear-gradient(120deg,#071a12eF,#103522d9 55%,#07180feF);border-bottom:1px solid var(--line)}
+header:before{content:"";position:absolute;z-index:-1;width:520px;height:260px;left:50%;top:-190px;transform:translateX(-50%);background:#7ee6a4;filter:blur(100px);opacity:.22}
+.eyebrow{margin:0 0 16px;color:var(--lime);font-size:11px;font-weight:750;letter-spacing:.28em;text-transform:uppercase}
+header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.015em;font-size:clamp(42px,7vw,76px);line-height:1.05;color:#f5fff6;text-shadow:0 8px 35px #0008}
+header p{margin:17px auto 0;max-width:620px;color:#c0d8c8;font-size:clamp(14px,2vw,17px);letter-spacing:.025em;line-height:1.7}
+.header-rule{width:74px;height:2px;margin:27px auto 0;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+main{width:min(1500px,calc(100% - 56px));margin:0 auto 80px;padding-top:34px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px;flex-wrap:wrap}
+#status{color:var(--muted);font-size:13px;padding:8px 0;min-height:30px}.error{color:#ffb4a9!important;white-space:pre-wrap}
+.search-wrap{position:relative;min-width:min(100%,280px);width:min(100%,360px)}
+#search{width:100%;padding:12px 16px 12px 42px;border:1px solid #b9e2c533;border-radius:999px;background:#0c2118d9;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+#search:focus{border-color:var(--green);box-shadow:0 0 0 3px #76d69a20}.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--green);font-size:17px;pointer-events:none}
+#gallery{columns:4 245px;column-gap:18px}
+.tile{display:inline-block;width:100%;margin:0 0 18px;break-inside:avoid;overflow:hidden;border:1px solid #b9e2c522;border-radius:12px;background:linear-gradient(145deg,#10291e,#091a12);box-shadow:0 12px 30px #0005;transition:transform .28s,border-color .28s,box-shadow .28s}
+.tile:hover{transform:translateY(-4px);border-color:#76d69a88;box-shadow:0 20px 42px #0008,0 0 24px #2fa66a12}
+.photo{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;background:#10291e;cursor:zoom-in;transition:filter .35s}.tile:hover .photo{filter:saturate(1.08) brightness(1.04)}
+figcaption{padding:12px 15px 14px;color:#d9e9dd;font-size:12px;letter-spacing:.025em;overflow-wrap:anywhere;background:linear-gradient(90deg,#76d69a0d,#ffffff02)}
+#more{display:block;margin:30px auto 0;padding:13px 25px;border:1px solid #76d69a99;border-radius:999px;color:#06140f;background:linear-gradient(135deg,#b8ed9b,#58c987);font-size:13px;font-weight:750;letter-spacing:.03em;cursor:pointer;box-shadow:0 8px 25px #0005;transition:transform .2s,filter .2s}#more:hover{transform:translateY(-2px);filter:brightness(1.06)}#more:disabled{opacity:.55;cursor:wait}#more[hidden]{display:none}
+#lightbox{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:62px 76px 78px;background:#020905f5;backdrop-filter:blur(16px)}#lightbox.open{display:flex}
+#large{max-width:100%;max-height:calc(100vh - 145px);object-fit:contain;border-radius:5px;box-shadow:0 18px 70px #000c}
+#caption{position:absolute;bottom:22px;left:18px;right:18px;color:#d8eadc;text-align:center;font-size:13px;letter-spacing:.025em}
+.control{position:absolute;display:grid;place-items:center;border:1px solid #b9e2c544;color:#f4fff6;background:#0d281bd9;backdrop-filter:blur(8px);border-radius:50%;width:48px;height:48px;font-size:27px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.control:hover{background:var(--green);color:#06140f;border-color:var(--green)}
+#close{top:17px;right:19px;font-size:28px}#prev{left:18px;top:50%;transform:translateY(-50%)}#next{right:18px;top:50%;transform:translateY(-50%)}
+footer{text-align:center;padding:26px 16px 34px;color:#789283;font-size:11px;letter-spacing:.08em;border-top:1px solid #b9e2c514}
+@media(max-width:1050px){#gallery{columns:3 220px}}@media(max-width:700px){main{width:calc(100% - 28px);padding-top:22px}#gallery{columns:2 145px;column-gap:10px}.tile{margin-bottom:10px;border-radius:9px}figcaption{padding:9px 10px 11px;font-size:11px}.toolbar{margin-bottom:15px}.search-wrap{width:100%}#lightbox{padding:58px 12px 65px}#prev{left:5px}#next{right:5px}.control{width:40px;height:40px}}
+@media(max-width:360px){#gallery{columns:1}}
 </style>
 </head>
 <body>
-<header><h1>My Photograph Gallery</h1><p>A collection of photographs by Muditha Weerawardena</p></header>
+<header><p class="eyebrow">A visual collection</p><h1>Gallery</h1><p>Moments, places and memories captured through my lens.<br>Photography by Muditha Weerawardena</p><div class="header-rule"></div></header>
 <main>
-<div id="status">Loading photographs…</div>
+<div class="toolbar"><div id="status">Loading photographs…</div><label class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Search photographs…" aria-label="Search photographs"></label></div>
 <section id="gallery" aria-label="Photograph gallery"></section>
 <button id="more" hidden type="button">Load more photographs</button>
 </main>
+<footer>© <span id="year"></span> MUDITHA WEERAWARDENA &nbsp;·&nbsp; PHOTOGRAPHY &amp; STORIES</footer>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer">
 <button class="control" id="close" aria-label="Close">&times;</button>
 <button class="control" id="prev" aria-label="Previous photograph">&#8249;</button>
@@ -49,7 +60,11 @@ const FOLDER_ID = "1T9XXkU5JIKMRZ3ziWMB6_baU-B2AhVHx";
 const gallery=document.getElementById("gallery"),status=document.getElementById("status");
 const moreButton=document.getElementById("more"),lightbox=document.getElementById("lightbox");
 const large=document.getElementById("large"),caption=document.getElementById("caption");
-let photos=[],currentIndex=0,nextPageToken=null,loading=false;
+let photos=[],currentIndex=0,nextPageToken=null,loading=false,searchTerm="";
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("search").addEventListener("input",event=>{searchTerm=event.target.value.trim().toLowerCase();renderPhotos();});
+function displayName(name){return (name||"Photograph").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();}
+function renderPhotos(){gallery.innerHTML="";photos.forEach((file,index)=>{const title=displayName(file.name);if(searchTerm&&!title.toLowerCase().includes(searchTerm))return;const figure=document.createElement("figure");figure.className="tile";const img=document.createElement("img");img.className="photo";img.loading="lazy";img.alt=title;img.src=imageUrl(file.id,"w700");img.addEventListener("click",()=>openPhoto(index));const name=document.createElement("figcaption");name.textContent=title;figure.append(img,name);gallery.appendChild(figure);});if(photos.length&&gallery.children.length===0)status.textContent="No photographs match your search.";}
 function imageUrl(id,size){return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=${size}`;}
 function showError(message){status.className="error";status.textContent=message;}
 
@@ -70,15 +85,7 @@ async function loadPhotos(){
   }
   const files=data.files||[];
   if(!photos.length&&!files.length)status.textContent="No photographs were found in this folder.";
-  files.forEach(file=>{
-   const index=photos.length;photos.push(file);
-   const figure=document.createElement("figure");figure.className="tile";
-   const img=document.createElement("img");img.className="photo";img.loading="lazy";
-   img.alt=file.name||"Photograph";img.src=imageUrl(file.id,"w500");
-   img.addEventListener("click",()=>openPhoto(index));
-   const name=document.createElement("figcaption");name.textContent=file.name||"Photograph";
-   figure.append(img,name);gallery.appendChild(figure);
-  });
+  photos.push(...files);renderPhotos();
   nextPageToken=data.nextPageToken||null;moreButton.hidden=!nextPageToken;
   if(photos.length)status.textContent=`${photos.length} photograph${photos.length===1?"":"s"} loaded.`;
  }catch(error){showError("Unable to load photographs.\n"+error.message);}
@@ -87,8 +94,8 @@ async function loadPhotos(){
 function openPhoto(index){
  if(!photos.length)return;currentIndex=(index+photos.length)%photos.length;
  const photo=photos[currentIndex];large.src=imageUrl(photo.id,"w2000");
- large.alt=photo.name||"Photograph";
- caption.textContent=`${photo.name||"Photograph"} (${currentIndex+1} of ${photos.length})`;
+ large.alt=displayName(photo.name);
+ caption.textContent=`${displayName(photo.name)} · ${currentIndex+1} / ${photos.length}`;
  lightbox.classList.add("open");document.body.style.overflow="hidden";
 }
 function closePhoto(){lightbox.classList.remove("open");large.removeAttribute("src");document.body.style.overflow="";}
