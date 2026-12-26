@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Photograph | Muditha Weerawardena</title>
+<style>
+:root{--ink:#172033;--muted:#687386;--accent:#176b87;--paper:#f5f7fa}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+header{padding:42px 20px 30px;text-align:center;background:linear-gradient(135deg,#102a43,#176b87);color:#fff}
+header h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);letter-spacing:.4px}
+header p{margin:0;color:#dceaf1;font-size:15px}
+main{max-width:1200px;margin:30px auto;padding:0 20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#count{color:var(--muted);font-size:14px}
+button{border:0;border-radius:8px;background:var(--accent);color:white;padding:10px 15px;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:15px}
+.photo{background:#fff;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #15263a12;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.photo:hover{transform:translateY(-3px);box-shadow:0 8px 22px #15263a20}
+.photo img{display:block;width:100%;height:155px;object-fit:cover;background:#e4e9ee}
+.photo .caption{padding:9px 10px;font-size:12px;color:#536174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{text-align:center;color:var(--muted);padding:35px 10px}
+#viewer{display:none;position:fixed;inset:0;background:rgba(5,10,18,.95);z-index:10;align-items:center;justify-content:center;padding:55px 65px 70px}
+#viewer.open{display:flex}
+#large{max-width:100%;max-height:calc(100vh - 135px);object-fit:contain}
+#close{position:absolute;right:22px;top:18px;background:#ffffff20;font-size:25px;padding:5px 13px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);background:#ffffff24;font-size:27px;padding:12px 17px}
+#prev{left:15px}#next{right:15px}
+#photoTitle{position:absolute;bottom:18px;left:70px;right:70px;text-align:center;color:#fff;font-size:13px}
+footer{text-align:center;color:#8490a0;font-size:12px;padding:28px 10px}
+@media(max-width:600px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo img{height:125px}#viewer{padding:55px 12px 65px}#prev{left:5px}#next{right:5px}.nav{font-size:20px;padding:9px 12px}#photoTitle{left:50px;right:50px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>My Photograph</h1>
+  <p>A collection of moments, places and memories</p>
+</header>
+<main>
+  <div class="toolbar">
+    <span id="count">Loading photographs…</span>
+    <button type="button" onclick="loadPhotos()">Refresh gallery</button>
+  </div>
+  <div id="gallery"></div>
+  <div id="status">Connecting to Google Drive…</div>
+</main>
+<div id="viewer" aria-modal="true" role="dialog">
+  <button id="close" type="button" aria-label="Close" onclick="closeViewer()">×</button>
+  <button id="prev" class="nav" type="button" aria-label="Previous photo" onclick="movePhoto(-1)">‹</button>
+  <img id="large" alt="Photograph">
+  <button id="next" class="nav" type="button" aria-label="Next photo" onclick="movePhoto(1)">›</button>
+  <div id="photoTitle"></div>
+</div>
+<footer>My Photograph</footer>
+<script>
+// SETUP: paste a Google Cloud API key below. Keep the Drive folder shared as
+// "Anyone with the link – Viewer". Do not use a key with unrestricted access.
+const FOLDER_ID = "1T9XXkU5JIKMRZ3ziWMB6_baU-B2AhVHx";
+const API_KEY = "PASTE_YOUR_GOOGLE_DRIVE_API_KEY_HERE";
+
+let photos = [], current = 0;
+const gallery = document.getElementById("gallery");
+const statusBox = document.getElementById("status");
+const countBox = document.getElementById("count");
+
+function imageUrl(id, size=900) {
+  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${size}`;
+}
+async function loadPhotos() {
+  if (!API_KEY || API_KEY.includes("PASTE_YOUR")) {
+    statusBox.textContent = "Setup required: add your Google Drive API key in this HTML file (see setup notes).";
+    countBox.textContent = "Gallery not configured";
+    return;
+  }
+  statusBox.style.display = "block";
+  statusBox.textContent = "Loading photographs from Google Drive…";
+  gallery.innerHTML = "";
+  try {
+    const q = encodeURIComponent(`'${FOLDER_ID}' in parents and trashed = false and mimeType contains 'image/'`);
+    const fields = encodeURIComponent("files(id,name,mimeType,thumbnailLink),nextPageToken");
+    let token = "", all = [];
+    do {
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=100&orderBy=name&fields=${fields}&key=${encodeURIComponent(API_KEY)}${token ? "&pageToken="+encodeURIComponent(token) : ""}`;
+      const response = await fetch(url);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || "Google Drive API request failed.");
+      all = all.concat(data.files || []);
+      token = data.nextPageToken || "";
+    } while (token);
+    photos = all;
+    countBox.textContent = `${photos.length} photograph${photos.length===1?"":"s"}`;
+    if (!photos.length) {
+      statusBox.textContent = "No images found. Check that the folder contains images and is shared as Anyone with the link – Viewer.";
+      return;
+    }
+    statusBox.style.display = "none";
+    photos.forEach((photo, index) => {
+      const card = document.createElement("div");
+      card.className = "photo";
+      card.tabIndex = 0;
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = photo.name;
+      img.src = imageUrl(photo.id, 400);
+      const caption = document.createElement("div");
+      caption.className = "caption";
+      caption.textContent = photo.name;
+      card.append(img, caption);
+      card.addEventListener("click", () => openViewer(index));
+      card.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){e.preventDefault();openViewer(index);} });
+      gallery.appendChild(card);
+    });
+  } catch (error) {
+    statusBox.textContent = "Could not load the folder: " + error.message + " Check the API key, Drive API and folder sharing settings.";
+    countBox.textContent = "Unable to load photographs";
+  }
+}
+function openViewer(index) {
+  current = index;
+  const p = photos[current];
+  document.getElementById("large").src = imageUrl(p.id, 2000);
+  document.getElementById("large").alt = p.name;
+  document.getElementById("photoTitle").textContent = `${p.name}  ·  ${current+1} of ${photos.length}`;
+  document.getElementById("viewer").classList.add("open");
+  document.getElementById("prev").disabled = photos.length < 2;
+  document.getElementById("next").disabled = photos.length < 2;
+}
+function closeViewer(){document.getElementById("viewer").classList.remove("open");}
+function movePhoto(direction) {
+  current = (current + direction + photos.length) % photos.length;
+  openViewer(current);
+}
+document.getElementById("viewer").addEventListener("click", e => {if(e.target.id==="viewer") closeViewer();});
+document.addEventListener("keydown", e => {
+  if(!document.getElementById("viewer").classList.contains("open")) return;
+  if(e.key==="Escape") closeViewer();
+  if(e.key==="ArrowRight") movePhoto(1);
+  if(e.key==="ArrowLeft") movePhoto(-1);
+});
+loadPhotos();
+</script>
+</body>
+</html>
