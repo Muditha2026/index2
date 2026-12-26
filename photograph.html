@@ -15,6 +15,11 @@ header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;l
 header p{margin:17px auto 0;max-width:620px;color:#c0d8c8;font-size:clamp(14px,2vw,17px);letter-spacing:.025em;line-height:1.7}
 .header-rule{width:74px;height:2px;margin:27px auto 0;background:linear-gradient(90deg,transparent,var(--green),transparent)}
 main{width:min(1500px,calc(100% - 56px));margin:0 auto 80px;padding-top:34px}
+.top-actions{display:flex;justify-content:flex-start;margin:0 0 22px}
+.back-home{display:inline-flex;align-items:center;gap:9px;padding:11px 19px;border:1px solid #76d69a88;border-radius:999px;color:#dff7e5;text-decoration:none;background:#0c2118c9;font-size:12px;font-weight:750;letter-spacing:.08em;transition:.2s}
+.back-home:hover{background:#76d69a;color:#06140f;transform:translateY(-2px)}
+.photo-number{display:block;margin-top:8px;padding-top:8px;border-top:1px solid #76d69a35;color:#8fd9a8;font-size:10px;font-weight:750;letter-spacing:.16em}
+
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px;flex-wrap:wrap}
 #status{color:var(--muted);font-size:13px;padding:8px 0;min-height:30px}.error{color:#ffb4a9!important;white-space:pre-wrap}
 .search-wrap{position:relative;min-width:min(100%,280px);width:min(100%,360px)}
@@ -52,53 +57,101 @@ footer{text-align:center;padding:26px 16px 34px;color:#789283;font-size:11px;let
 <div id="caption"></div>
 </div>
 <script>
-// Paste your Google Cloud API key between these quotation marks.
+// Google Drive API key and public photograph folder.
 const API_KEY = "AIzaSyB2tYbOwz_LHGEZd7wFeXg9CUdGJUnmqx8";
-// Your new Google Drive photograph folder ID.
 const FOLDER_ID = "1T9XXkU5JIKMRZ3ziWMB6_baU-B2AhVHx";
+const REFRESH_INTERVAL = 60000; // Check Drive for changes every 60 seconds.
 
 const gallery=document.getElementById("gallery"),status=document.getElementById("status");
 const moreButton=document.getElementById("more"),lightbox=document.getElementById("lightbox");
 const large=document.getElementById("large"),caption=document.getElementById("caption");
 let photos=[],currentIndex=0,nextPageToken=null,loading=false,searchTerm="";
 document.getElementById("year").textContent=new Date().getFullYear();
-document.getElementById("search").addEventListener("input",event=>{searchTerm=event.target.value.trim().toLowerCase();renderPhotos();});
-function displayName(name){return (name||"Photograph").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();}
-function renderPhotos(){gallery.innerHTML="";photos.forEach((file,index)=>{const title=displayName(file.name);if(searchTerm&&!title.toLowerCase().includes(searchTerm))return;const figure=document.createElement("figure");figure.className="tile";const img=document.createElement("img");img.className="photo";img.loading="lazy";img.alt=title;img.src=imageUrl(file.id,"w700");img.addEventListener("click",()=>openPhoto(index));const name=document.createElement("figcaption");name.textContent=title;figure.append(img,name);gallery.appendChild(figure);});if(photos.length&&gallery.children.length===0)status.textContent="No photographs match your search.";}
-function imageUrl(id,size){return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=${size}`;}
+document.getElementById("search").addEventListener("input",event=>{
+ searchTerm=event.target.value.trim().toLowerCase();renderPhotos();
+});
+
+function displayName(name){
+ return (name||"Photograph").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+}
+function imageUrl(id,size){
+ return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=${size}`;
+}
+function renderPhotos(){
+ gallery.innerHTML="";
+ photos.forEach((file,index)=>{
+  const title=displayName(file.name);
+  if(searchTerm&&!title.toLowerCase().includes(searchTerm))return;
+  const figure=document.createElement("figure");figure.className="tile";
+  const img=document.createElement("img");img.className="photo";img.loading="lazy";
+  img.alt=title;img.src=imageUrl(file.id,"w700");
+  img.addEventListener("click",()=>openPhoto(index));
+  const name=document.createElement("figcaption");
+  name.textContent=title;
+  const number=document.createElement("span");number.className="photo-number";
+  number.textContent=`PHOTO ${String(index+1).padStart(3,"0")}`;
+  name.appendChild(number);figure.append(img,name);gallery.appendChild(figure);
+ });
+ if(photos.length&&gallery.children.length===0)status.textContent="No photographs match your search.";
+ else if(!photos.length)status.textContent="No photographs found in this Google Drive folder.";
+}
 function showError(message){status.className="error";status.textContent=message;}
 
-async function loadPhotos(){
- if(loading)return;loading=true;moreButton.disabled=true;
- status.textContent=photos.length?"Loading more photographs…":"Loading photographs…";
- try{
+async function fetchAllPhotos(){
+ const all=[];let pageToken=null;
+ do{
   const params=new URLSearchParams({
    q:`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`,
-   pageSize:"100",orderBy:"name",fields:"nextPageToken,files(id,name,mimeType)",key:API_KEY
+   pageSize:"100",orderBy:"name",
+   fields:"nextPageToken,files(id,name,mimeType,modifiedTime)",key:API_KEY
   });
-  if(nextPageToken)params.set("pageToken",nextPageToken);
+  if(pageToken)params.set("pageToken",pageToken);
   const response=await fetch(`https://www.googleapis.com/drive/v3/files?${params.toString()}`);
   const data=await response.json();
   if(!response.ok){
    const detail=data.error?.message||`Google Drive API error (${response.status}).`;
-   throw new Error(detail+"\nCheck that Drive API is enabled, the API key is correct, and the folder is shared as Anyone with the link – Viewer.");
+   throw new Error(detail+" Check Drive API access, API key restrictions and folder sharing.");
   }
-  const files=data.files||[];
-  if(!photos.length&&!files.length)status.textContent="No photographs were found in this folder.";
-  photos.push(...files);renderPhotos();
-  nextPageToken=data.nextPageToken||null;moreButton.hidden=!nextPageToken;
-  if(photos.length)status.textContent=`${photos.length} photograph${photos.length===1?"":"s"} loaded.`;
- }catch(error){showError("Unable to load photographs.\n"+error.message);}
- finally{loading=false;moreButton.disabled=false;}
+  all.push(...(data.files||[]));pageToken=data.nextPageToken||null;
+ }while(pageToken);
+ return all;
+}
+function samePhotos(a,b){
+ return a.length===b.length&&a.every((file,i)=>
+  file.id===b[i].id&&file.name===b[i].name&&file.modifiedTime===b[i].modifiedTime);
+}
+async function loadPhotos(silent=false){
+ if(loading)return;
+ loading=true;
+ if(!silent)status.textContent=photos.length?"Checking Google Drive…":"Loading photographs…";
+ try{
+  const fresh=await fetchAllPhotos();
+  if(!samePhotos(photos,fresh)){
+   photos=fresh;renderPhotos();
+   if(lightbox.classList.contains("open")){
+    if(!photos.length)closePhoto();
+    else openPhoto(Math.min(currentIndex,photos.length-1));
+   }
+  }
+  status.className="";
+  if(!photos.length)status.textContent="No photographs found in this Google Drive folder.";
+  else status.textContent="Gallery is up to date.";
+  moreButton.hidden=true;
+ }catch(error){
+  if(!silent||!photos.length)showError("Unable to load photographs.\\n"+error.message);
+ }finally{loading=false;}
 }
 function openPhoto(index){
- if(!photos.length)return;currentIndex=(index+photos.length)%photos.length;
- const photo=photos[currentIndex];large.src=imageUrl(photo.id,"w2000");
- large.alt=displayName(photo.name);
- caption.textContent=`${displayName(photo.name)} · ${currentIndex+1} / ${photos.length}`;
+ if(!photos.length)return;
+ currentIndex=(index+photos.length)%photos.length;
+ const photo=photos[currentIndex];
+ large.src=imageUrl(photo.id,"w2000");large.alt=displayName(photo.name);
+ caption.textContent=`${displayName(photo.name)} · PHOTO ${String(currentIndex+1).padStart(3,"0")}`;
  lightbox.classList.add("open");document.body.style.overflow="hidden";
 }
-function closePhoto(){lightbox.classList.remove("open");large.removeAttribute("src");document.body.style.overflow="";}
+function closePhoto(){
+ lightbox.classList.remove("open");large.removeAttribute("src");document.body.style.overflow="";
+}
 function movePhoto(direction){openPhoto(currentIndex+direction);}
 document.getElementById("close").addEventListener("click",closePhoto);
 document.getElementById("prev").addEventListener("click",()=>movePhoto(-1));
@@ -107,11 +160,16 @@ moreButton.addEventListener("click",loadPhotos);
 lightbox.addEventListener("click",event=>{if(event.target===lightbox)closePhoto();});
 document.addEventListener("keydown",event=>{
  if(!lightbox.classList.contains("open"))return;
- if(event.key==="Escape")closePhoto();if(event.key==="ArrowLeft")movePhoto(-1);if(event.key==="ArrowRight")movePhoto(1);
+ if(event.key==="Escape")closePhoto();
+ if(event.key==="ArrowLeft")movePhoto(-1);
+ if(event.key==="ArrowRight")movePhoto(1);
 });
 if(!API_KEY||API_KEY==="PASTE_YOUR_GOOGLE_DRIVE_API_KEY_HERE"){
- showError("Your gallery page is ready, but the Google Drive API key has not been added yet.\nEdit this file and replace PASTE_YOUR_GOOGLE_DRIVE_API_KEY_HERE with your API key.");
-}else{loadPhotos();}
+ showError("Add your Google Drive API key to display photographs.");
+}else{
+ loadPhotos();
+ setInterval(()=>loadPhotos(true),REFRESH_INTERVAL);
+}
 </script>
 </body>
 </html>
